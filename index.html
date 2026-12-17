@@ -524,7 +524,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateDay(
 setInterval(()=>{if(!document.hidden)updateDay()},60000)
 
 
-const FEED='https://raw.githubusercontent.com/wojiamao14/--whuknow/main/campus.json'
+const FEED='https://wojiamao14.github.io/--whuknow/campus.json'
 let plans=get('plans',[]),waiting={},topics=['保研','考研','实习','留学','科研','竞赛','志愿','招聘','奖学金']
 function importFeed(rows){
  if(api||!Array.isArray(rows))return
