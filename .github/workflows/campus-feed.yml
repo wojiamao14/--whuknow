@@ -17,7 +17,7 @@ jobs:
       - run: python3 -m pip install beautifulsoup4==4.13.4
       - shell: python
         run: |
-          import json,re,datetime,urllib.request,urllib.parse,pathlib
+          import subprocess,json,re,datetime,urllib.request,urllib.parse,pathlib
           from bs4 import BeautifulSoup
           f=pathlib.Path("campus.json")
           rows={i['url']:i for i in json.loads(f.read_text(encoding='utf8'))} if f.exists() else {}
@@ -26,7 +26,7 @@ jobs:
           for path,source,category in sources:
            base="https://"+path.replace("/",".whu.edu.cn/",1)
            try:
-            html=urllib.request.urlopen(base,timeout=16).read(2500000)
+            html=subprocess.check_output(['curl','--fail','-LsS','--max-time','18',base])[:2500000]
             doc=BeautifulSoup(html.decode("utf8","ignore"),"html.parser")
             for a in doc.select('a[href*="info/"],a[href*="wbnewsid="]'):
              url=urllib.parse.urljoin(base,a["href"])
@@ -45,7 +45,9 @@ jobs:
              rows[url]=dict(title=title,date=date,source=source,url=url,category=cat)
              count+=1
            except Exception as e:print(source,type(e).__name__)
-          if not count:raise SystemExit('No verified updates')
+          if not count:
+           print('::warning::Campus sources unavailable. Retaining previous feed.')
+           if not rows:raise SystemExit('No index')
           data=sorted(rows.values(),key=lambda i:(i['date'],i['url']),reverse=True)[:600]
           f.write_text(json.dumps(data,ensure_ascii=False,indent=1),encoding='utf8')
           print(count,len(data))
